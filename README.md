@@ -1,5 +1,7 @@
 # HF Hub — Hugging Face CLI 的 macOS 图形客户端
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 一个原生 SwiftUI 编写的 macOS 27 应用,把官方 `hf` CLI([huggingface/huggingface_hub](https://github.com/huggingface/huggingface_hub))包装成图形界面:搜索和下载模型/数据集/空间、管理缓存、创建仓库、查看作业,以及内置终端。
 
 所有操作都通过调用本机 `hf` 可执行文件完成,应用本身不接触你的 token。
@@ -73,3 +75,7 @@ Sources/HFHub/
 - 列表与详情数据来自 `hf ... --json`;对 jobs / repos list 这类结构不固定的接口,用通用 `JSONValue` 解码并原样展示。
 - `hf` 在某些终端环境下会在 JSON 后向 stdout 追加警告行,`HFJSON.extractPayload` 用括号匹配提取完整 JSON 值。
 - 下载等长任务的输出按行流式收集,清理 ANSI 控制符后展示,日志上限 400KB。
+
+## 协议
+
+[MIT](LICENSE) © 2026 YanHui。
