@@ -56,9 +56,15 @@ struct RootView: View {
     var body: some View {
         NavigationSplitView {
             List(AppSection.allCases, selection: $selection) { section in
-                Label(section.title, systemImage: section.symbol)
-                    .tag(section)
-                    .foregroundStyle(selection == section ? .white : .primary)
+                // 不用 Label:sidebar 单元格会把 Label 的图标单独按强调色渲染,
+                // 这里自己排图标并显式指定普通标签色。
+                HStack(spacing: 7) {
+                    Image(systemName: section.symbol)
+                        .frame(width: 18)
+                    Text(section.title)
+                }
+                .tag(section)
+                .foregroundStyle(selection == section ? .white : .primary)
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
         } detail: {
