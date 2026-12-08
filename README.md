@@ -1,6 +1,7 @@
 # HF Hub — Hugging Face CLI 的 macOS 图形客户端
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![CI](https://github.com/yanhuifair/hugginface-desktop-mac/actions/workflows/ci.yml/badge.svg)](https://github.com/yanhuifair/hugginface-desktop-mac/actions/workflows/ci.yml)
 
 一个原生 SwiftUI 编写的 macOS 27 应用,把官方 `hf` CLI([huggingface/huggingface_hub](https://github.com/huggingface/huggingface_hub))包装成图形界面:搜索和下载模型/数据集/空间、管理缓存、创建仓库、查看作业,以及内置终端。
 
@@ -75,6 +76,38 @@ Sources/HFHub/
 - 列表与详情数据来自 `hf ... --json`;对 jobs / repos list 这类结构不固定的接口,用通用 `JSONValue` 解码并原样展示。
 - `hf` 在某些终端环境下会在 JSON 后向 stdout 追加警告行,`HFJSON.extractPayload` 用括号匹配提取完整 JSON 值。
 - 下载等长任务的输出按行流式收集,清理 ANSI 控制符后展示,日志上限 400KB。
+
+## 版本与发布
+
+版本号以仓库根目录的 `VERSION` 文件为单一来源(如 `1.0.0`):
+
+- `Scripts/package_app.sh` 打包时把它写入 app 的 `Info.plist`(`CFBundleShortVersionString`),设置页底部与系统「关于 HF Hub」面板随之显示。
+- `Scripts/release.sh` 负责打包发布,产物在 `dist/`(zip + SHA256SUMS):
+
+```bash
+# 仅本地打包
+Scripts/release.sh
+
+# 创建 Draft Release(tag 必须与 VERSION 一致,如 v1.0.0)
+Scripts/release.sh v1.0.0
+
+# 创建正式 Release(需要 gh 已登录)
+Scripts/release.sh v1.0.0 --publish
+```
+
+推送 `v*` tag 会触发 `.github/workflows/release.yml`,自动完成构建、打包并发布 Release(使用 `GITHUB_TOKEN`)。
+
+Bundle 为 ad-hoc 签名(未公证),下载后首次打开如被 Gatekeeper 拦截,请执行:
+
+```bash
+xattr -dr com.apple.quarantine HFHub.app
+```
+
+## 打赏
+
+如果这个项目对你有帮助,欢迎请作者喝杯咖啡:
+
+![微信打赏码](tip.JPG)
 
 ## 协议
 

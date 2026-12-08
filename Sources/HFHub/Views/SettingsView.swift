@@ -79,7 +79,7 @@ struct SettingsView: View {
             Spacer()
 
             HStack {
-                Text(L("HF Hub 1.0.0 · 包装 Hugging Face CLI 的 macOS 图形客户端"))
+                Text(L("HF Hub %@ · 包装 Hugging Face CLI 的 macOS 图形客户端", AppState.appVersion))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()

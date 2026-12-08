@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: hf CLI 用法问题
+    url: https://github.com/huggingface/huggingface_hub/issues
+    about: hf CLI 本身的问题请到上游 huggingface_hub 仓库反馈

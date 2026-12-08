@@ -186,7 +186,7 @@ enum LocalizationEN {
         "语言": "Language",
         "界面语言": "Interface language",
         "切换语言后 app 会自动重启以生效。": "The app restarts to apply the language change.",
-        "HF Hub 1.0.0 · 包装 Hugging Face CLI 的 macOS 图形客户端": "HF Hub 1.0.0 · a macOS graphical client wrapping the Hugging Face CLI",
+        "HF Hub %@ · 包装 Hugging Face CLI 的 macOS 图形客户端": "HF Hub %@ · a macOS graphical client wrapping the Hugging Face CLI",
         "选择 hf 可执行文件": "Choose the hf executable",
         "出错了": "Something went wrong",
         "重试": "Retry",

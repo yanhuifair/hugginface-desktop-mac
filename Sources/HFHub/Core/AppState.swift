@@ -15,6 +15,15 @@ final class AppState: ObservableObject {
     @Published private(set) var binaryURL: URL?
     @Published private(set) var cli: HFCLI?
     @Published private(set) var versionText: String?
+
+    /// App 版本号:读自 bundle 的 Info.plist(package_app.sh 从 VERSION 文件写入);
+    /// 非 bundle 方式运行(如 swift run)时显示 dev。
+    static let appVersion: String = {
+        if let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String, !v.isEmpty {
+            return v
+        }
+        return "dev"
+    }()
     @Published private(set) var authState: AuthState = .unknown
     @Published private(set) var envText: String?
     @Published private(set) var lastError: String?

@@ -93,6 +93,12 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# 版本号:单一来源为仓库根目录 VERSION 文件(如 1.0.0)
+VERSION="$( (cat VERSION 2>/dev/null || true) | tr -d '[:space:]' )"
+[ -n "$VERSION" ] || VERSION="1.0.0"
+plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
+echo "Version: $VERSION"
+
 codesign --force --sign - "$APP"
 
 echo "Built: $APP"
