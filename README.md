@@ -78,4 +78,4 @@ Sources/HFHub/
 
 ## 协议
 
-[MIT](LICENSE) © 2026 YanHui。
+[MIT](LICENSE) © 2026 Hui Yan。
