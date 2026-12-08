@@ -1,0 +1,75 @@
+# HF Hub — Hugging Face CLI 的 macOS 图形客户端
+
+一个原生 SwiftUI 编写的 macOS 27 应用,把官方 `hf` CLI([huggingface/huggingface_hub](https://github.com/huggingface/huggingface_hub))包装成图形界面:搜索和下载模型/数据集/空间、管理缓存、创建仓库、查看作业,以及内置终端。
+
+所有操作都通过调用本机 `hf` 可执行文件完成,应用本身不接触你的 token。
+
+## 功能
+
+- **概览** — CLI 版本与路径、登录状态、本地缓存统计、最近任务
+- **账户** — 浏览器登录 / Token 登录、令牌列表、退出登录
+- **模型 / 数据集 / 空间** — 搜索、排序、详情(文件列表、运行状态、参数量),一键下载到本地文件夹(实时日志、可取消、支持 include/exclude/revision)
+- **我的仓库** — 列出你的仓库、新建仓库、删除仓库(需登录)
+- **缓存** — 缓存仓库与大小统计、清理失效版本、移除单个条目、校验
+- **作业** — 作业列表与状态、查看日志、取消作业(需登录)
+- **命令中心** — 覆盖 hf CLI 全部命令组的通用运行器:左侧选命令组、中间选子命令(运行时从 `hf … --help` 解析),右侧显示帮助、参数输入(支持引号包裹)、JSON/文本输出;buckets、endpoints、discussions、papers、collections、webhooks、sandbox 等没有专门界面的命令都在这里跑
+- **终端** — 直接运行任意 `hf` 子命令,带快捷命令,参数支持引号切分
+- **任务中心** — 所有长时间操作(下载、上传、清理等)都在后台任务中执行,实时输出、可取消
+
+## 环境要求
+
+- macOS 27+(Xcode 27 / Swift 6.4 编译)
+- 已安装 `hf` CLI:
+
+```bash
+curl -LsSf https://hf.co/cli/install.sh | bash
+```
+
+应用会自动检测 `~/.local/bin/hf`、`/opt/homebrew/bin/hf`、`/usr/local/bin/hf` 及 PATH;检测不到时可在「设置」中手动指定路径。
+
+## 构建与运行
+
+```bash
+# 构建 .app(内部执行 swift build -c release + 打包 + ad-hoc 签名)
+Scripts/package_app.sh
+
+# 运行
+open HFHub.app
+
+# 无界面自检(验证二进制检测、CLI 调用、JSON 解析链路)
+.build/release/HFHub --selftest
+```
+
+也可以直接用 Xcode 打开 `Package.swift` 构建运行。
+
+## 项目结构
+
+```
+Sources/HFHub/
+├── App.swift                 # 入口(--selftest 分支 + SwiftUI App)
+├── SelfTest.swift            # 命令行自检
+├── Core/
+│   ├── HFCLI.swift           # 二进制检测、Process 执行器(流式输出/取消/ANSI 清理)、JSON 提取
+│   ├── TaskCenter.swift      # 后台任务中心(实时日志、取消、状态)
+│   ├── AppState.swift        # 全局状态(CLI 路径、版本、登录状态)
+│   └── Formatting.swift      # 数字/字节/日期/大小格式化
+├── Models/
+│   └── HubModels.swift       # HubRepo、CacheEntry、JSONValue 等解码模型
+└── Views/                    # 各页面(概览/账户/模型/数据集/空间/仓库/缓存/作业/终端/任务/设置)
+```
+
+## 多语言
+
+界面支持中文与英文:所有文案以中文原文为 key,经 `L()` 查找(`Sources/HFHub/Core/Localization.swift`),英文翻译表在 `Core/LocalizationEN.swift`。设置页「语言」可选跟随系统 / 中文 / English,切换后 app 自动重启生效;默认跟随系统(不存显式值),按系统首选语言归到受支持的两种。带变量的文案用 `%d` / `%@` 占位符(与 SwiftUI 插值占位符不同,是自定义模板)。
+
+## App 图标
+
+使用 Hugging Face 官方 logo(取自 huggingface.co 站点静态资源 `huggingface_logo-noborder.svg`,存于 `Assets/`)。`Scripts/package_app.sh` 在缺少 `Assets/AppIcon.icns` 时会用 `qlmanage` + `iconutil` 从 `Assets/huggingface-logo-square.svg` 自动重新生成。
+
+图标适配明暗主题:打包时会从 `Assets/huggingface-logo-square-light.svg` / `-dark.svg` 渲染出 `AppIconLight.png`(白底)与 `AppIconDark.png`(深底 #1C1C1E)两个变体放入 bundle,app 启动及系统外观切换时按 `NSApp.effectiveAppearance` 自动切换 Dock 图标(`DockIconTheme`,见 `Sources/HFHub/App.swift`)。Finder/Launchpad 使用的 `Assets/AppIcon.icns` 为白底圆角版(系统不支持按主题切换 bundle 图标)。渲染统一经 `Scripts/mask_corner.swift` 做圆角裁剪(qlmanage 会把透明背景压成白色)。
+
+## 实现说明
+
+- 列表与详情数据来自 `hf ... --json`;对 jobs / repos list 这类结构不固定的接口,用通用 `JSONValue` 解码并原样展示。
+- `hf` 在某些终端环境下会在 JSON 后向 stdout 追加警告行,`HFJSON.extractPayload` 用括号匹配提取完整 JSON 值。
+- 下载等长任务的输出按行流式收集,清理 ANSI 控制符后展示,日志上限 400KB。
