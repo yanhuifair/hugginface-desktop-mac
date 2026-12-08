@@ -16,13 +16,31 @@ jobs:
       - name: Show Xcode version
         run: xcodebuild -version
 
+      - name: Check Swift toolchain (need >= 6.4 for macOS 27 SDK)
+        id: toolchain
+        run: |
+          SWIFT_VER="$(swift --version 2>/dev/null | awk '/Apple Swift version/ {print $4; exit}')"
+          echo "swift version: ${SWIFT_VER:-unknown}"
+          MAJOR="${SWIFT_VER%%.*}"
+          REST="${SWIFT_VER#*.}"
+          MINOR="${REST%%.*}"
+          if [ "${MAJOR:-0}" -gt 6 ] || { [ "${MAJOR:-0}" -eq 6 ] && [ "${MINOR:-0}" -ge 4 ]; }; then
+            echo "supported=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "supported=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::当前 runner Swift ${SWIFT_VER:-unknown} < 6.4(需要 Xcode 27 / macOS 27 SDK),跳过构建;GitHub 镜像更新后会自动执行"
+          fi
+
       - name: Install hf CLI
+        if: steps.toolchain.outputs.supported == 'true'
         run: |
           curl -LsSf https://hf.co/cli/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Build app bundle
+        if: steps.toolchain.outputs.supported == 'true'
         run: bash Scripts/package_app.sh
 
       - name: Selftest
+        if: steps.toolchain.outputs.supported == 'true'
         run: ./HFHub.app/Contents/MacOS/HFHub --selftest

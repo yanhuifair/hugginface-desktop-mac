@@ -97,6 +97,8 @@ Scripts/release.sh v1.0.0 --publish
 
 推送 `v*` tag 会触发 `.github/workflows/release.yml`,自动完成构建、打包并发布 Release(使用 `GITHUB_TOKEN`)。
 
+CI(`.github/workflows/ci.yml`)在每次推送 / PR 时构建并自检。构建需要 Xcode 27(Swift 6.4 / macOS 27 SDK);GitHub 托管 runner 镜像尚未更新到该版本时,构建步骤会自动跳过并在日志中给出警告,镜像可用后无需改动即恢复。
+
 Bundle 为 ad-hoc 签名(未公证),下载后首次打开如被 Gatekeeper 拦截,请执行:
 
 ```bash
