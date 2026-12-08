@@ -23,7 +23,7 @@ if [ -z "$VERSION" ]; then
     echo "release: 缺少 VERSION 文件或内容为空" >&2
     exit 1
 fi
-BUILT="$(plutil -extract CFBundleShortVersionString raw HFHub.app/Contents/Info.plist)"
+BUILT="$(plutil -extract CFBundleShortVersionString raw "HF Hub.app/Contents/Info.plist")"
 if [ "$VERSION" != "$BUILT" ]; then
     echo "release: VERSION($VERSION) 与构建产物($BUILT)不一致,请检查 package_app.sh" >&2
     exit 1
@@ -31,7 +31,7 @@ fi
 NAME="HFHub-${VERSION}"
 mkdir -p dist
 rm -f "dist/${NAME}.zip" dist/SHA256SUMS.txt
-ditto -c -k --keepParent HFHub.app "dist/${NAME}.zip"
+ditto -c -k --keepParent "HF Hub.app" "dist/${NAME}.zip"
 shasum -a 256 "dist/${NAME}.zip" | tee dist/SHA256SUMS.txt
 
 echo "产物:"
@@ -44,7 +44,7 @@ if [ -n "$TAG" ]; then
     fi
     NOTES="HF Hub ${VERSION}
 
-说明:bundle 为 ad-hoc 签名,首次打开请右键 → 打开,或执行 xattr -dr com.apple.quarantine HFHub.app"
+说明:bundle 为 ad-hoc 签名,首次打开请右键 → 打开,或执行 xattr -dr com.apple.quarantine \"HF Hub.app\""
     if [ "$PUBLISH" -eq 1 ]; then
         gh release create "$TAG" "dist/${NAME}.zip" dist/SHA256SUMS.txt --title "$TAG" --notes "$NOTES"
     else

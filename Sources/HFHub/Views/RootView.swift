@@ -58,6 +58,7 @@ struct RootView: View {
             List(AppSection.allCases, selection: $selection) { section in
                 Label(section.title, systemImage: section.symbol)
                     .tag(section)
+                    .foregroundStyle(selection == section ? .white : .primary)
             }
             .navigationSplitViewColumnWidth(min: 170, ideal: 190)
         } detail: {

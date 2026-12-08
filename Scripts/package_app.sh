@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 swift build -c release
 
 BIN=".build/release/HFHub"
-APP="HFHub.app"
+APP="HF Hub.app"
 
 if [ ! -f "$BIN" ]; then
     echo "error: built binary not found at $BIN" >&2
@@ -62,7 +62,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key>
-    <string>HFHub</string>
+    <string>HF Hub</string>
     <key>CFBundleDisplayName</key>
     <string>HF Hub</string>
     <key>CFBundleIdentifier</key>

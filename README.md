@@ -37,7 +37,7 @@ curl -LsSf https://hf.co/cli/install.sh | bash
 Scripts/package_app.sh
 
 # 运行
-open HFHub.app
+open "HF Hub.app"
 
 # 无界面自检(验证二进制检测、CLI 调用、JSON 解析链路)
 .build/release/HFHub --selftest
@@ -102,7 +102,7 @@ CI(`.github/workflows/ci.yml`)在每次推送 / PR 时构建并自检。构建�
 Bundle 为 ad-hoc 签名(未公证),下载后首次打开如被 Gatekeeper 拦截,请执行:
 
 ```bash
-xattr -dr com.apple.quarantine HFHub.app
+xattr -dr com.apple.quarantine "HF Hub.app"
 ```
 
 ## 打赏

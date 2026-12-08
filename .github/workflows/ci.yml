@@ -43,4 +43,4 @@ jobs:
 
       - name: Selftest
         if: steps.toolchain.outputs.supported == 'true'
-        run: ./HFHub.app/Contents/MacOS/HFHub --selftest
+        run: "./HF Hub.app/Contents/MacOS/HFHub" --selftest

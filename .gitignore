@@ -1,5 +1,6 @@
 .build/
 HFHub.app/
+HF Hub.app/
 .DS_Store
 *.log
 dist/
